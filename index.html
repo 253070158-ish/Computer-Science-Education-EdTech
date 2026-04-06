@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AlgoVisualizer Clone</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; flex-direction: column; align-items: center; }
+        .container { margin-top: 50px; }
+        #array-container { display: flex; align-items: flex-end; height: 300px; gap: 4px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .bar { width: 20px; background-color: #3498db; transition: 0.2s all ease; }
+        .controls { margin-top: 30px; display: flex; gap: 15px; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 4px; background: #2c3e50; color: white; font-weight: bold; }
+        button:disabled { background: #bdc3c7; }
+        #explanation { margin-top: 20px; padding: 15px; background: #e8f6f3; border-left: 5px solid #1abc9c; width: 400px; min-height: 50px; }
+    </style>
+</head>
+<body>
+
+    <h2>Algorithm Visualizer</h2>
+    
+    <div id="array-container"></div>
+
+    <div id="explanation">Click "Start Sorting" to see the logic.</div>
+
+    <div class="controls">
+        <button onclick="resetArray()" id="resetBtn">Generate New Array</button>
+        <button onclick="bubbleSort()" id="startBtn">Start Bubble Sort</button>
+        <input type="range" id="speed" min="50" max="500" value="250"> 
+        <span>Speed</span>
+    </div>
+
+    <script>
+        const container = document.getElementById("array-container");
+        const explanation = document.getElementById("explanation");
+        let array = [];
+
+        function resetArray() {
+            container.innerHTML = "";
+            array = [];
+            for (let i = 0; i < 20; i++) {
+                let value = Math.floor(Math.random() * 250) + 5;
+                array.push(value);
+                const bar = document.createElement("div");
+                bar.classList.add("bar");
+                bar.style.height = `${value}px`;
+                container.appendChild(bar);
+            }
+            explanation.innerText = "New array generated. Ready to sort!";
+        }
+
+        async function bubbleSort() {
+            let bars = document.getElementsByClassName("bar");
+            document.getElementById("startBtn").disabled = true;
+            document.getElementById("resetBtn").disabled = true;
+
+            for (let i = 0; i < array.length; i++) {
+                for (let j = 0; j < array.length - i - 1; j++) {
+                    bars[j].style.backgroundColor = "#e74c3c"; // Highlighting
+                    bars[j+1].style.backgroundColor = "#e74c3c";
+
+                    explanation.innerText = `Comparing ${array[j]} and ${array[j+1]}`;
+
+                    if (array[j] > array[j+1]) {
+                        explanation.innerText = `${array[j]} > ${array[j+1]} : Swapping positions.`;
+                        await swap(bars[j], bars[j+1], j, j+1);
+                    }
+
+                    bars[j].style.backgroundColor = "#3498db";
+                    bars[j+1].style.backgroundColor = "#3498db";
+                }
+                bars[array.length - i - 1].style.backgroundColor = "#2ecc71"; // Sorted
+            }
+            explanation.innerText = "Sorting Complete!";
+            document.getElementById("resetBtn").disabled = false;
+        }
+
+        function swap(el1, el2, index1, index2) {
+            return new Promise((resolve) => {
+                let speed = 600 - document.getElementById("speed").value;
+                setTimeout(() => {
+                    let tempHeight = el1.style.height;
+                    el1.style.height = el2.style.height;
+                    el2.style.height = tempHeight;
+
+                    let tempVal = array[index1];
+                    array[index1] = array[index2];
+                    array[index2] = tempVal;
+                    resolve();
+                }, speed);
+            });
+        }
+
+        resetArray();
+    </script>
+</body>
+</html>
